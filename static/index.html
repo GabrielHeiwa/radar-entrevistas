@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#132D94">
+  <link rel="preload" href="/static/fontes/asap-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Radar de Entrevistas</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script>
+    // aplica o tema antes da pintura, para não piscar claro
+    (function () {
+      var escolha = "auto";
+      try { escolha = localStorage.getItem("tema") || "auto"; } catch (e) {}
+      var escuro = escolha === "escuro" || (escolha === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.tema = escuro ? "escuro" : "claro";
+    })();
+  </script>
+</head>
+<body>
+  <!-- Localização obrigatória: cobre o app na primeira abertura e quando o navegador nega ou não informa -->
+  <div id="portao" class="portao" hidden>
+    <p class="portao-marca"><svg class="ic" aria-hidden="true"><use href="#i-radar"/></svg>Radar de Entrevistas</p>
+    <section class="portao-cartao" role="dialog" aria-modal="true" aria-labelledby="portao-titulo" aria-describedby="portao-texto">
+      <span class="portao-selo"><svg class="ic" aria-hidden="true"><use href="#i-local"/></svg></span>
+      <h2 id="portao-titulo">Vagas perto de você</h2>
+      <p id="portao-texto"></p>
+      <ol id="portao-passos" hidden></ol>
+      <button class="btn" id="portao-botao" type="button">Permitir localização</button>
+      <p class="portao-status" id="portao-status" role="status"></p>
+      <ul class="portao-nota" aria-label="O que acontece com a sua localização">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-cadeado"/></svg>
+          <span>O ponto exato do aparelho não é salvo.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-local"/></svg>
+          <span>Só o município fica guardado, neste computador. Ele não vai para o git nem para o GitHub.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-externo"/></svg>
+          <span>O seu estado vai para o LinkedIn como filtro da busca, inclusive na coleta automática de todo dia.</span></li>
+      </ul>
+    </section>
+  </div>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <div id="casca" class="casca">
+    <header class="topo">
+      <div class="marca-app">
+        <svg class="ic" aria-hidden="true"><use href="#i-radar"/></svg>
+        <div>
+          <h1>Radar de Entrevistas</h1>
+          <p class="sub" id="estado-app">Carregando…</p>
+        </div>
+        <button class="botao-icone tema" id="tema" type="button"></button>
+      </div>
+      <nav aria-label="Telas">
+        <div class="abas" role="tablist" aria-label="Telas">
+          <button class="aba ativa" data-tela="quadro" id="aba-quadro" role="tab" aria-controls="tela-quadro" aria-selected="true" tabindex="0"><svg class="ic" aria-hidden="true"><use href="#i-quadro"/></svg><span>Quadro</span></button>
+          <button class="aba" data-tela="calendario" id="aba-calendario" role="tab" aria-controls="tela-calendario" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg><span>Calendário</span></button>
+          <button class="aba" data-tela="buscar" id="aba-buscar" role="tab" aria-controls="tela-buscar" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-busca"/></svg><span>Buscar vagas</span></button>
+          <button class="aba" data-tela="meuli" id="aba-meuli" role="tab" aria-controls="tela-meuli" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-meuli"/></svg><span>Meu LinkedIn</span></button>
+          <button class="aba" data-tela="perfis" id="aba-perfis" role="tab" aria-controls="tela-perfis" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-perfil"/></svg><span>Perfis</span></button>
+          <button class="aba" data-tela="habilidades" id="aba-habilidades" role="tab" aria-controls="tela-habilidades" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-habilidades"/></svg><span>Habilidades</span></button>
+        </div>
+      </nav>
+      <section id="semana" aria-labelledby="semana-titulo">
+        <h2 id="semana-titulo">Próximos 7 dias</h2>
+        <ul id="semana-dias"></ul>
+        <p id="semana-vazia" hidden>Nenhuma entrevista nos próximos 7 dias.</p>
+        <div id="proximo-passo"></div>
+      </section>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <section id="tela-quadro" role="tabpanel" aria-labelledby="aba-quadro" class="tela ativa">
+        <div class="barra">
+          <form id="form-link" class="linha">
+            <label class="sr" for="link-vaga">Link da vaga no LinkedIn</label>
+            <input id="link-vaga" placeholder="Cole o link de uma vaga do LinkedIn" autocomplete="off" required>
+            <button type="submit" class="btn"><svg class="ic" aria-hidden="true"><use href="#i-mais"/></svg>Adicionar</button>
+          </form>
+          <button class="btn sec" id="btn-manual">Vaga de fora do LinkedIn</button>
+        </div>
+        <div id="etapas" role="tablist" aria-label="Etapas"></div>
+        <div class="folha-quadro">
+          <div class="filtros">
+            <div id="filtro-perfil" class="filtro-quadro" role="group" aria-label="Perfil"></div>
+            <div id="filtro-quadro" class="filtro-quadro" role="group" aria-label="Modelo"></div>
+            <button id="limpar-filtros" class="btn sec" hidden>Limpar filtros</button>
+          </div>
+          <div id="fx-quadro" class="fx" role="group" aria-label="Filtrar o quadro por tecnologia e distância"></div>
+          <div id="kanban" class="kanban" role="tabpanel" aria-label="Vagas" tabindex="-1"></div>
+        </div>
+      </section>
+
+      <section id="tela-calendario" role="tabpanel" aria-labelledby="aba-calendario" class="tela">
+        <div class="cal-layout">
+          <div class="cal-principal">
+            <div class="cal-topo">
+              <button class="btn sec" id="cal-ant" aria-label="Mês anterior"><svg class="ic" aria-hidden="true"><use href="#i-esquerda"/></svg></button>
+              <h2 id="cal-titulo"></h2>
+              <button class="btn sec" id="cal-prox" aria-label="Próximo mês"><svg class="ic" aria-hidden="true"><use href="#i-direita"/></svg></button>
+              <button class="btn sec" id="cal-hoje">Hoje</button>
+              <span class="espaco"></span>
+              <a class="btn sec" href="/api/entrevistas.ics" download><svg class="ic" aria-hidden="true"><use href="#i-baixar"/></svg>Exportar para Google/Outlook (.ics)</a>
+            </div>
+            <div class="cal-semana"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+            <div id="cal-grade" class="cal-grade" role="group"></div>
+          </div>
+          <aside class="cal-lado">
+            <h3>Próximas entrevistas</h3>
+            <ul id="proximas" class="proximas"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="tela-buscar" role="tabpanel" aria-labelledby="aba-buscar" class="tela">
+        <div id="busca-perfil" class="busca-perfil"></div>
+        <form id="form-busca" class="busca">
+          <label>Cargo ou palavras-chave<input name="q" placeholder="Ex.: desenvolvedor node" required></label>
+          <label>Local<input name="local" value="Brasil" placeholder="Local"></label>
+          <label>Modalidade
+            <select name="modalidade">
+              <option value="">Todas</option>
+              <option value="remoto">Remoto</option>
+              <option value="hibrido">Híbrido</option>
+              <option value="presencial">Presencial</option>
+            </select>
+          </label>
+          <label>Data
+            <select name="periodo">
+              <option value="">Qualquer data</option>
+              <option value="24h">Últimas 24 h</option>
+              <option value="semana">Última semana</option>
+              <option value="mes">Último mês</option>
+            </select>
+          </label>
+          <label>Nível
+            <select name="nivel">
+              <option value="">Qualquer nível</option>
+              <option value="estagio">Estágio</option>
+              <option value="junior">Júnior / assistente</option>
+              <option value="pleno">Pleno / sênior</option>
+              <option value="gerente">Gerência</option>
+            </select>
+          </label>
+          <button type="submit" class="btn">Buscar no LinkedIn</button>
+        </form>
+        <p class="dica">Com Brasil no local, aparecem as vagas do seu estado (o da sua localização) em qualquer modelo e, de outros estados, só as que o anúncio diz que são remotas. Para procurar em outra cidade, escreva o nome dela no local. A primeira busca pode levar uns 30 segundos, porque o app lê os anúncios. Só usa as páginas públicas do LinkedIn, sem login. Muitas buscas seguidas podem levar a bloqueios temporários; o app espera e tenta de novo.</p>
+        <div id="fx-buscar" class="fx" role="group" aria-label="Filtrar os resultados por tecnologia, modelo e distância"></div>
+        <div id="resultados" class="resultados"></div>
+        <div class="centro"><button class="btn sec escondido" id="mais">Mais resultados</button></div>
+      </section>
+
+      <section id="tela-meuli" role="tabpanel" aria-labelledby="aba-meuli" class="tela">
+        <div class="mli-topo">
+          <div>
+            <h2>Vagas do seu LinkedIn</h2>
+            <p class="dica">As listas que o LinkedIn monta só para você, com o que a busca pública não mostra: quando você está entre os melhores candidatos, conhecidos na empresa e salário. Ordenadas por uma nota que junta isso com a aderência ao seu perfil.</p>
+          </div>
+          <div class="mli-acao" id="mli-acao"></div>
+        </div>
+        <div id="mli-progresso" class="mli-progresso escondido" role="status" aria-live="polite"></div>
+        <p id="mli-resumo" class="mli-resumo"></p>
+        <div class="folha-mli">
+          <div class="filtros">
+            <div id="mli-filtros" class="filtro-quadro" role="group" aria-label="Mostrar"></div>
+            <button class="btn sec escondido" id="mli-melhores" type="button">Pôr as melhores no quadro</button>
+          </div>
+          <div id="fx-meuli" class="fx" role="group" aria-label="Filtrar por tecnologia, modelo e distância"></div>
+          <div id="mli-lista" class="lista-mli"></div>
+        </div>
+        <p class="dica mli-cuidados">Cuidados com a sua conta: o app só lê quando você clica, no máximo uma vez a cada 15 minutos, umas 12 páginas com pausas, no navegador do próprio app. Ele não salva, não se candidata e não manda mensagem por você. O texto completo de cada vaga vem da página pública. Ler a conta de forma automática vai contra os termos do LinkedIn, por isso o ritmo é lento de propósito.</p>
+      </section>
+
+      <section id="tela-perfis" role="tabpanel" aria-labelledby="aba-perfis" class="tela">
+        <div id="perfis"><p class="carregando">Carregando…</p></div>
+      </section>
+
+      <section id="tela-habilidades" role="tabpanel" aria-labelledby="aba-habilidades" class="tela">
+        <div id="habilidades"><p class="carregando">Carregando…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="fundo" class="fundo escondido"></div>
+  <aside id="gaveta" class="gaveta escondido" aria-modal="true" role="dialog" aria-labelledby="g-titulo">
+    <div class="gaveta-topo">
+      <div>
+        <h2 id="g-titulo"></h2>
+        <p id="g-sub" class="sub"></p>
+      </div>
+      <button class="botao-icone" id="g-fechar" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+    </div>
+    <div id="g-acoes" hidden>
+      <label>Etapa<select id="v-status"></select></label>
+      <button class="btn" id="g-acao"></button>
+      <span id="g-aderencia"></span>
+    </div>
+    <nav aria-label="Partes da vaga">
+      <div class="abas-g" role="tablist" aria-label="Partes da vaga">
+        <button class="guia ativa" data-g="vaga" id="guia-vaga" role="tab" aria-controls="g-corpo" aria-selected="true" tabindex="0">Vaga</button>
+        <button class="guia" data-g="curriculo" id="guia-curriculo" role="tab" aria-controls="g-corpo" aria-selected="false" tabindex="-1">Currículo</button>
+        <button class="guia" data-g="empresa" id="guia-empresa" role="tab" aria-controls="g-corpo" aria-selected="false" tabindex="-1">Empresa</button>
+        <button class="guia" data-g="entrevistas" id="guia-entrevistas" role="tab" aria-controls="g-corpo" aria-selected="false" tabindex="-1">Entrevistas</button>
+        <button class="guia" data-g="preparo" id="guia-preparo" role="tab" aria-controls="g-corpo" aria-selected="false" tabindex="-1">Preparação</button>
+      </div>
+    </nav>
+    <div role="tabpanel" aria-labelledby="guia-vaga" id="g-corpo" class="gaveta-corpo" tabindex="0"></div>
+  </aside>
+
+  <dialog id="dialogo"><form method="dialog" id="dialogo-form"></form></dialog>
+  <div id="menu-mover" popover="auto" role="group" aria-labelledby="mover-titulo"></div>
+  <div id="aviso" class="aviso escondido" role="status"></div>
+
+  <svg hidden aria-hidden="true" width="0" height="0">
+    <symbol id="i-local" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21Z"/><path d="M14.5 9.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></symbol>
+    <symbol id="i-local-off" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21Z"/><path d="M14.5 9.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M5 11h14v10H5ZM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M3 13a9 9 0 1 0 9-9M7 13a5 5 0 1 0 5-5M12 13 3 4M13 13a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z"/></symbol>
+    <symbol id="i-quadro" viewBox="0 0 24 24"><path d="m3 5 1.5 1.5L7 3.5M10 5h11M3 12h3m4 0h11M3 19h3m4 0h11"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M7 14h2m4 0h2M7 17h2"/></symbol>
+    <symbol id="i-busca" viewBox="0 0 24 24"><path d="M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM16 16l5 5"/></symbol>
+    <symbol id="i-perfil" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM11 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM5 16q3.5-5 7 0m3-6h4m-4 4h3"/></symbol>
+    <symbol id="i-habilidades" viewBox="0 0 24 24"><path d="M15 3l6 6-9 9-6-6ZM7 13l-3 4 3 3 4-3M5 18l-3 3h5M12 21h9"/></symbol>
+    <symbol id="i-salva" viewBox="0 0 24 24"><path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5Z"/></symbol>
+    <symbol id="i-aplicada" viewBox="0 0 24 24"><path d="M2 10 22 2l-8 20-3-9ZM11 13 22 2"/></symbol>
+    <symbol id="i-entrevista" viewBox="0 0 24 24"><path d="M4 4h10q2 0 2 2v6q0 2-2 2H8l-5 4v-4q-1 0-1-2V6q0-2 2-2ZM19 9q3 0 3 2v10l-5-4h-6"/></symbol>
+    <symbol id="i-oferta" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v5h5m-11 6 3 3 5-6"/></symbol>
+    <symbol id="i-encerrada" viewBox="0 0 24 24"><path d="M2 4h20v5H2ZM4 9v11h16V9m-10 4h4"/></symbol>
+    <symbol id="i-excluida" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+    <symbol id="i-presencial" viewBox="0 0 24 24"><path d="M3 21h18M5 21V3h14v18M9 7h1m4 0h1M9 11h1m4 0h1m-5 10v-5h4v5"/></symbol>
+    <symbol id="i-hibrida" viewBox="0 0 24 24"><path d="M2 13l5-5 5 5M3 12v9h8v-9m-4 9v-4m5-10V3h9v18h-7m2-14h1m-1 4h1m-1 4h1"/></symbol>
+    <symbol id="i-remota" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M4 10v11h6v-7h4v7h6V10"/></symbol>
+    <symbol id="i-sem-modelo" viewBox="0 0 24 24"><path d="M10 2.2q2-.4 4 0m4 1.8q1.5 1 2.5 3m1.3 3q.4 2 0 4m-1.3 3q-1 2-2.5 3m-4 1.8q-2 .4-4 0M6 20q-1.5-1-2.5-3m-1.3-3q-.4-2 0-4m1.3-3Q4.5 5 6 4m3.5 6a2.6 2.6 0 1 1 4 2.2Q12 13 12 14m0 3v.1"/></symbol>
+    <symbol id="i-curriculo" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6m-6 4h4"/></symbol>
+    <symbol id="i-pesquisa" viewBox="0 0 24 24"><path d="M9 21H4V3h13v6M8 7h1m3 0h1m-5 4h1m11 5a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 3 3"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-esquerda" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-direita" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-baixo" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-mover" viewBox="0 0 24 24"><path d="M6 4H3v16h3M18 4h3v16h-3M7 12h10m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-restaurar" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M3 21l1-5L17 3l4 4L8 20ZM14 6l4 4"/></symbol>
+    <symbol id="i-recarregar" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 0 1 17-2m1 12v-6h-6m6 0a9 9 0 0 1-17 2"/></symbol>
+    <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+    <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14M9 5H4v15h15v-5"/></symbol>
+    <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6Zm11-3h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 10v4m0 3v.1"/></symbol>
+    <symbol id="i-meuli" viewBox="0 0 24 24"><path d="M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM7 10v7M7 7v.1M11 17v-4q0-3 3-3t3 3v4M11 10v7"/></symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z"/></symbol>
+    <symbol id="i-pessoas" viewBox="0 0 24 24"><path d="M12 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM2 20q1-5 6.5-5t6.5 5M15.5 5a3 3 0 0 1 0 6M17 15q4 .5 5 5"/></symbol>
+    <symbol id="i-tema-auto" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 4v16"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></symbol>
+    <symbol id="i-tema-claro" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-tema-escuro" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+  </svg>
+  <script src="/static/termos.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- Página de empresa INVENTADA para os testes: empresa, pessoas, posts e números fictícios. Mesma estrutura da página pública de empresa. -->
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Acme Software | LinkedIn</title>
+<script type="application/ld+json">
+{"@context": "http://schema.org", "@graph": [
+  {"@type": "Organization", "name": "Acme Software", "description": "Empresa fictícia de software, usada só nos testes.",
+   "numberOfEmployees": {"@type": "QuantitativeValue", "value": 120},
+   "address": {"@type": "PostalAddress", "addressLocality": "Cidade Exemplo", "addressRegion": "SC", "addressCountry": "BR"},
+   "logo": {"@type": "ImageObject", "contentUrl": "https://media.example.com/logos/acme.png"}},
+  {"@type": "SocialMediaPosting", "datePublished": "2026-12-10T12:00:00.000Z",
+   "text": "Abrimos vagas para o time de produto. Venha construir com a gente!",
+   "mainEntityOfPage": "https://www.linkedin.com/posts/acme-software_vagas-activity-1000000000000000001",
+   "interactionStatistic": [
+     {"@type": "InteractionCounter", "interactionType": "http://schema.org/LikeAction", "userInteractionCount": 42},
+     {"@type": "InteractionCounter", "interactionType": "http://schema.org/CommentAction", "userInteractionCount": 3}]},
+  {"@type": "SocialMediaPosting", "datePublished": "2026-12-15T12:00:00.000Z",
+   "text": "Lançamos a nova versão do nosso app de agendamentos.",
+   "mainEntityOfPage": "https://www.linkedin.com/posts/acme-software_lancamento-activity-1000000000000000002",
+   "interactionStatistic": {"@type": "InteractionCounter", "interactionType": "http://schema.org/LikeAction", "userInteractionCount": 87}},
+  {"@type": "SocialMediaPosting", "datePublished": "2026-12-01T12:00:00.000Z",
+   "text": "Nosso time participou de um encontro de desenvolvedores na região.",
+   "mainEntityOfPage": "https://www.linkedin.com/posts/acme-software_evento-activity-1000000000000000003"}
+]}
+</script>
+</head>
+<body>
+<section class="top-card-layout">
+  <h1 class="top-card-layout__title">Acme Software</h1>
+  <h4 class="top-card-layout__second-subline">Desenvolvimento de software · Cidade Exemplo, SC</h4>
+</section>
+<section class="about-us">
+  <p data-test-id="about-us__description">A Acme Software é uma empresa fictícia, criada para os testes deste projeto. Faz sistemas web e apps para pequenas empresas.</p>
+  <dl>
+    <div data-test-id="about-us__website">
+      <dt>Site</dt>
+      <dd><a href="https://www.example.com">https://www.example.com Link externo para Acme Software</a></dd>
+    </div>
+    <div data-test-id="about-us__industry">
+      <dt>Setor</dt>
+      <dd>Desenvolvimento de software</dd>
+    </div>
+    <div data-test-id="about-us__size">
+      <dt>Tamanho da empresa</dt>
+      <dd>51-200 funcionários</dd>
+    </div>
+    <div data-test-id="about-us__headquarters">
+      <dt>Sede</dt>
+      <dd>Cidade Exemplo, SC</dd>
+    </div>
+    <div data-test-id="about-us__foundedOn">
+      <dt>Fundada em</dt>
+      <dd>2015</dd>
+    </div>
+  </dl>
+</section>
+<section class="employees">
+  <h2>Funcionários da Acme Software</h2>
+  <ul>
+    <li><a href="https://www.linkedin.com/in/exemplo-fulana-de-tal?trk=org-employees">
+      <h3>Fulana de Tal</h3><h4>Desenvolvedora Full Stack na Acme Software</h4></a></li>
+    <li><a href="https://www.linkedin.com/in/exemplo-beltrano-silva?trk=org-employees">
+      <h3>Beltrano Silva</h3><h4>Recrutador</h4></a></li>
+    <li><a href="https://www.linkedin.com/in/exemplo-ciclana-souza?trk=org-employees">
+      <h3>Ciclana Souza</h3><h4>Tech Lead</h4></a></li>
+  </ul>
+</section>
+<section class="similar-pages">
+  <ul>
+    <li><a href="https://www.linkedin.com/company/beta-sistemas?trk=similar-pages"><h3>Beta Sistemas</h3></a></li>
+    <li><a href="https://www.linkedin.com/company/gama-tecnologia?trk=similar-pages"><h3>Gama Tecnologia</h3></a></li>
+  </ul>
+</section>
+</body>
+</html>

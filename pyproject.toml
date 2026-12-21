@@ -1,0 +1,21 @@
+[project]
+name = "radar-entrevistas"
+version = "0.1.0"
+description = "Acompanhamento de vagas e entrevistas: busca no LinkedIn, currículo por vaga, Kanban com calendário e pesquisa de empresas."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.2",
+    "markdown>=3.6",
+    "playwright>=1.66.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

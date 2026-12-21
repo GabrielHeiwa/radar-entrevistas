@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Feed de notícias INVENTADO para os testes: sites, títulos e datas fictícios. Mesma estrutura do RSS do Google Notícias. -->
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title>"Acme Software" - Google Notícias</title>
+<link>https://news.example.com</link>
+<language>pt-BR</language>
+<item>
+  <title>Acme Software abre 20 vagas de tecnologia - Portal Exemplo</title>
+  <link>https://news.example.com/articles/0001</link>
+  <guid isPermaLink="false">0001</guid>
+  <pubDate>Mon, 14 Dec 2026 10:00:00 GMT</pubDate>
+  <description>Notícia fictícia para os testes.</description>
+  <source url="https://portal.example.com">Portal Exemplo</source>
+</item>
+<item>
+  <title>Acme Software lança app de agendamentos - Diário Fictício</title>
+  <link>https://news.example.com/articles/0002</link>
+  <guid isPermaLink="false">0002</guid>
+  <pubDate>Fri, 18 Dec 2026 08:30:00 GMT</pubDate>
+  <description>Notícia fictícia para os testes.</description>
+  <source url="https://diario.example.com">Diário Fictício</source>
+</item>
+<item>
+  <title>Empresas de software da região crescem em 2026 - Revista Modelo</title>
+  <link>https://news.example.com/articles/0003</link>
+  <guid isPermaLink="false">0003</guid>
+  <pubDate>Tue, 01 Dec 2026 15:00:00 GMT</pubDate>
+  <description>Notícia fictícia para os testes.</description>
+  <source url="https://revista.example.com">Revista Modelo</source>
+</item>
+<item>
+  <title>Acme Software recebe prêmio de inovação - Portal Exemplo - Portal Exemplo</title>
+  <link>https://news.example.com/articles/0004</link>
+  <guid isPermaLink="false">0004</guid>
+  <pubDate>Sun, 20 Dec 2026 19:45:00 GMT</pubDate>
+  <description>Notícia fictícia para os testes.</description>
+  <source url="https://portal.example.com">Portal Exemplo</source>
+</item>
+<item>
+  <title>Como a Acme Software organiza o trabalho híbrido - Blog Inventado</title>
+  <link>https://news.example.com/articles/0005</link>
+  <guid isPermaLink="false">0005</guid>
+  <pubDate>Wed, 25 Nov 2026 09:00:00 GMT</pubDate>
+  <description>Notícia fictícia para os testes.</description>
+  <source url="https://blog.example.com">Blog Inventado</source>
+</item>
+<item>
+  <title>Acme Software amplia escritório - Diário Fictício</title>
+  <link>https://news.example.com/articles/0006</link>
+  <guid isPermaLink="false">0006</guid>
+  <pubDate>Thu, 10 Dec 2026 11:00:00 GMT</pubDate>
+  <description>Notícia fictícia para os testes.</description>
+  <source url="https://diario.example.com">Diário Fictício</source>
+</item>
+</channel>
+</rss>

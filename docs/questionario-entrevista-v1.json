@@ -1,0 +1,174 @@
+{
+  "title": "Análise de entrevista de emprego",
+  "description": "Transcrição de uma entrevista de emprego gravada pelo candidato, que é o dono da gravação. Os outros falantes são entrevistadores da empresa. A transcrição não separa quem fala: deduza pelo contexto (quem pergunta sobre experiência, empresa ou salário costuma ser o entrevistador; quem conta a própria trajetória é o candidato). O objetivo é o candidato aprender com a entrevista: avalie com franqueza, sem elogio vazio, e cite sempre o trecho que sustenta a resposta.",
+  "type": "object",
+  "required": ["idioma", "falou_pretensao_salarial", "fez_perguntas_a_empresa"],
+  "properties": {
+    "etapa": {
+      "type": "string",
+      "title": "Etapa",
+      "description": "Que tipo de entrevista foi esta?",
+      "enum": ["triagem com RH", "técnica", "com o gestor", "cultura e valores", "case ou teste prático", "final", "outra"]
+    },
+    "idioma": {
+      "type": "string",
+      "title": "Idioma",
+      "description": "Em que idioma a entrevista aconteceu?",
+      "enum": ["português", "inglês", "português e inglês"]
+    },
+    "perguntas_do_entrevistador": {
+      "type": "array",
+      "title": "Perguntas do entrevistador",
+      "description": "Liste as perguntas relevantes que o entrevistador fez, na ordem em que aconteceram, e avalie a resposta do candidato a cada uma.",
+      "x-instructions": "Uma linha por pergunta de conteúdo; ignore cumprimentos e combinações de agenda. Em 'avaliacao': forte = respondeu direto, com exemplo concreto e resultado; adequada = respondeu, mas sem exemplo ou sem resultado; fraca = fugiu da pergunta, ficou vago, se contradisse ou não soube. Em 'o_que_faltou', diga o que tornaria a resposta forte; deixe vazio se já foi forte.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pergunta": { "type": "string", "title": "Pergunta" },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria",
+            "enum": ["fale sobre você", "experiência", "comportamental", "técnica", "situacional", "salário e condições", "motivação e empresa", "outra"]
+          },
+          "resumo_da_resposta": { "type": "string", "title": "Resumo da resposta" },
+          "avaliacao": { "type": "string", "title": "Avaliação", "enum": ["forte", "adequada", "fraca"] },
+          "o_que_faltou": { "type": "string", "title": "O que faltou" }
+        },
+        "required": ["pergunta", "categoria", "resumo_da_resposta", "avaliacao"]
+      }
+    },
+    "temas_tecnicos_inseguros": {
+      "type": "array",
+      "title": "Temas técnicos em que hesitou",
+      "description": "Em quais temas técnicos o candidato hesitou, errou, disse que não sabia ou deu uma resposta superficial?",
+      "items": { "type": "string" }
+    },
+    "tecnologias_citadas": {
+      "type": "array",
+      "title": "Tecnologias citadas",
+      "description": "Quais linguagens, frameworks, ferramentas e sistemas foram citados na conversa, por qualquer pessoa?",
+      "items": { "type": "string" }
+    },
+    "exemplos_concretos": {
+      "type": "string",
+      "title": "Exemplos concretos",
+      "description": "Com que frequência o candidato sustentou as respostas com exemplos reais de projetos, números ou resultados?",
+      "enum": ["quase sempre", "às vezes", "raramente"]
+    },
+    "objetividade": {
+      "type": "string",
+      "title": "Objetividade",
+      "description": "As respostas do candidato foram objetivas ou se alongaram além do que a pergunta pedia?",
+      "enum": ["objetivas", "às vezes longas", "longas demais"]
+    },
+    "falou_pretensao_salarial": {
+      "type": "boolean",
+      "title": "Falou de pretensão salarial?",
+      "description": "O candidato disse um valor ou faixa de pretensão salarial durante a entrevista?"
+    },
+    "faixa_da_empresa": {
+      "type": "string",
+      "title": "Faixa salarial da empresa",
+      "description": "O entrevistador mencionou salário, faixa ou benefícios da vaga? Se sim, quais?"
+    },
+    "fez_perguntas_a_empresa": {
+      "type": "boolean",
+      "title": "Fez perguntas à empresa?",
+      "description": "O candidato fez perguntas sobre a empresa, a equipe ou a vaga?"
+    },
+    "preocupacoes_do_entrevistador": {
+      "type": "array",
+      "title": "Preocupações do entrevistador",
+      "description": "Quais dúvidas, objeções ou preocupações o entrevistador demonstrou sobre o candidato (por exemplo: falta de experiência em algo, inglês, distância, disponibilidade, pretensão)?",
+      "items": { "type": "string" }
+    },
+    "sinais_de_interesse": {
+      "type": "string",
+      "title": "Sinais de interesse",
+      "description": "Pelo que o entrevistador disse, como estavam os sinais de interesse no candidato ao final?",
+      "enum": ["fortes", "neutros", "fracos"],
+      "x-instructions": "Baseie-se em falas concretas (próxima etapa já combinada, elogios específicos, perguntas sobre data de início = fortes; 'vamos avaliar e retornamos' sem detalhe = neutros; objeções não resolvidas ou encerramento abrupto = fracos)."
+    },
+    "proximos_passos": {
+      "type": "string",
+      "title": "Próximos passos",
+      "description": "Quais próximos passos e prazos de retorno foram combinados?"
+    },
+    "pontos_fortes": {
+      "type": "array",
+      "title": "Pontos fortes",
+      "description": "Quais foram os até 3 melhores momentos do candidato nesta entrevista?",
+      "maxItems": 3,
+      "items": { "type": "string" }
+    },
+    "pontos_a_melhorar": {
+      "type": "array",
+      "title": "Pontos a melhorar",
+      "description": "Quais são os até 3 pontos que mais renderiam melhora na próxima entrevista, e como treinar cada um?",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "ponto": { "type": "string", "title": "Ponto" },
+          "como_treinar": { "type": "string", "title": "Como treinar" }
+        },
+        "required": ["ponto", "como_treinar"]
+      }
+    },
+    "nota_geral": {
+      "type": "integer",
+      "title": "Nota geral",
+      "description": "De 1 a 5, qual foi o desempenho geral do candidato nesta entrevista?",
+      "minimum": 1,
+      "maximum": 5,
+      "x-critical": true,
+      "x-instructions": "1 = muito abaixo do esperado; 3 = cumpriu o básico; 5 = excelente, difícil melhorar. Justifique citando os trechos que mais pesaram."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "falou_pretensao_salarial": { "const": true } }, "required": ["falou_pretensao_salarial"] },
+      "then": {
+        "properties": {
+          "pretensao_citada": {
+            "type": "string",
+            "title": "Pretensão citada",
+            "description": "Qual valor ou faixa de pretensão o candidato disse, e em que regime (CLT, PJ, por hora)?"
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "fez_perguntas_a_empresa": { "const": true } }, "required": ["fez_perguntas_a_empresa"] },
+      "then": {
+        "properties": {
+          "perguntas_feitas_a_empresa": {
+            "type": "array",
+            "title": "Perguntas feitas à empresa",
+            "description": "Quais perguntas o candidato fez à empresa?",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "idioma": { "enum": ["inglês", "português e inglês"] } }, "required": ["idioma"] },
+      "then": {
+        "properties": {
+          "ingles_fluencia": {
+            "type": "string",
+            "title": "Inglês: fluência",
+            "description": "Na parte em inglês, como o candidato se comunicou?",
+            "enum": ["fluente", "se fez entender com pausas", "teve dificuldade para se expressar"]
+          },
+          "ingles_dificuldades": {
+            "type": "array",
+            "title": "Inglês: onde travou",
+            "description": "Em que momentos ou tipos de frase o candidato travou, trocou para o português ou pediu para repetir?",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  ]
+}
